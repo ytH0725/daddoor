@@ -4,27 +4,30 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.client.event.InputEvent;
 
 /**
- * Client side: intercept the right-click on a door, run the 3 s channel, draw the ring,
- * then ask the server to open it.
+ * Client side: right-click a door, run the 3 s channel, draw the ring and play a
+ * lock-picking loop, then ask the server to toggle it.
  */
 public class ClientHandler {
-    private static final int TOTAL_TICKS = 60;      // 3 seconds
+    private static final int TOTAL_TICKS = 60;            // 3 seconds
     private static final int RADIUS = 46;
 
     private static BlockPos target;
     private static int ticks;
+    private static boolean opening;
 
-    /** start the channel instead of letting the door open instantly (sneak included) */
+    /** start the channel instead of letting the door toggle instantly (sneak included) */
     @SubscribeEvent
-    public void onInteract(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+    public void onInteract(PlayerInteractEvent.RightClickBlock event) {
         if (!event.getLevel().isClientSide()) {
             return;
         }
@@ -32,9 +35,17 @@ public class ClientHandler {
         if (!state.is(BlockTags.DOORS)) {
             return;
         }
+        opening = !(state.hasProperty(BlockStateProperties.OPEN)
+                && state.getValue(BlockStateProperties.OPEN));
         event.setCanceled(true);
         target = event.getPos();
         ticks = TOTAL_TICKS;
+        if (opening) {
+            // the clip is exactly 3 s long, so it ends the moment the door opens
+            event.getLevel().playLocalSound(
+                    target.getX() + 0.5D, target.getY() + 0.5D, target.getZ() + 0.5D,
+                    ModSounds.UNLOCK.get(), SoundSource.BLOCKS, 0.9F, 1.0F, false);
+        }
     }
 
     @SubscribeEvent
@@ -64,8 +75,8 @@ public class ClientHandler {
         int cy = gui.guiHeight() / 2;
         float progress = 1.0F - (ticks / (float) TOTAL_TICKS);
 
-        ring(gui, cx, cy, RADIUS, 0.0F, 1.0F, 0xFF0B0B0B);        // dark track
-        ring(gui, cx, cy, RADIUS, 0.0F, progress, 0xFFFFC21E);    // yellow fill
+        ring(gui, cx, cy, RADIUS, 0.0F, 1.0F, 0xFF0B0B0B);
+        ring(gui, cx, cy, RADIUS, 0.0F, progress, opening ? 0xFFFFC21E : 0xFF5AA9E6);
         String label = (int) (progress * 100) + "%";
         gui.drawCenteredString(Minecraft.getInstance().font, label, cx, cy - 4, 0xFFFFFFFF);
     }

@@ -6,8 +6,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -15,7 +13,7 @@ import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
 
-/** tiny network channel: client asks the server to toggle one door */
+/** tiny network channel: client asks the server to open one door */
 public final class Net {
     private static final String VERSION = "1";
 
@@ -56,17 +54,12 @@ public final class Net {
                     return;
                 }
                 if (!player.blockPosition().closerThan(msg.pos, 6.0D)) {
-                    return;
+                    return;                      // too far away, ignore
                 }
                 BlockState state = player.level().getBlockState(msg.pos);
-                if (!state.is(BlockTags.DOORS) || !state.hasProperty(BlockStateProperties.OPEN)) {
-                    return;
+                if (state.is(BlockTags.DOORS) && state.hasProperty(BlockStateProperties.OPEN)) {
+                    player.level().setBlock(msg.pos, state.setValue(BlockStateProperties.OPEN, Boolean.TRUE), 3);
                 }
-                boolean wasOpen = state.getValue(BlockStateProperties.OPEN);
-                player.level().setBlock(msg.pos, state.setValue(BlockStateProperties.OPEN, !wasOpen), 3);
-                player.level().playSound(null, msg.pos,
-                        wasOpen ? SoundEvents.WOODEN_DOOR_CLOSE : SoundEvents.WOODEN_DOOR_OPEN,
-                        SoundSource.BLOCKS, 1.0F, 1.0F);
             });
             ctx.get().setPacketHandled(true);
         }

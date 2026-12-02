@@ -1,0 +1,12 @@
+{
+  "unlock": {
+    "subtitle": "subtitles.dad_door.unlock",
+    "sounds": [
+      {
+        "name": "dad_door:unlock",
+        "stream": false,
+        "attenuation_distance": 16
+      }
+    ]
+  }
+}
