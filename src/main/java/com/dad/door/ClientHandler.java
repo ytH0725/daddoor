@@ -35,6 +35,11 @@ public class ClientHandler {
         if (!state.is(BlockTags.DOORS)) {
             return;
         }
+        // already channelling this door (or its other half): keep the progress, just cancel the click
+        if (ticks > 0 && target != null && event.getPos().closerThan(target, 3.0D)) {
+            event.setCanceled(true);
+            return;
+        }
         opening = !(state.hasProperty(BlockStateProperties.OPEN)
                 && state.getValue(BlockStateProperties.OPEN));
         event.setCanceled(true);
@@ -54,7 +59,7 @@ public class ClientHandler {
             return;
         }
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null || target == null || !player.blockPosition().closerThan(target, 6.0D)) {
+        if (player == null || target == null || !player.blockPosition().closerThan(target, 2.5D)) {
             ticks = 0;
             target = null;
             return;
