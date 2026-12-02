@@ -66,7 +66,7 @@ public final class Net {
                 player.level().setBlock(msg.pos, state.setValue(BlockStateProperties.OPEN, !wasOpen), 3);
                 player.level().playSound(null, msg.pos,
                         wasOpen ? SoundEvents.WOODEN_DOOR_CLOSE : SoundEvents.WOODEN_DOOR_OPEN,
-                        SoundCategory.BLOCKS, 1.0F, 1.0F);
+                        SoundSource.BLOCKS, 1.0F, 1.0F);
             });
             ctx.get().setPacketHandled(true);
         }
