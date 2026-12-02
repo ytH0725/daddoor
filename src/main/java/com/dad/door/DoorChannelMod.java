@@ -23,6 +23,7 @@ public class DoorChannelMod {
         ModSounds.SOUNDS.register(FMLJavaModLoadingContext.get().getModEventBus());
         if (FMLEnvironment.dist == Dist.CLIENT) {
             MinecraftForge.EVENT_BUS.register(new ClientHandler());
+            MinecraftForge.EVENT_BUS.register(new TooltipHandler());
         }
         LOG.info("[dad_door] door channel ready");
     }
